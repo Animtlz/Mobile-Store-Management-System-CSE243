@@ -15,7 +15,7 @@ class User
         bool isAdmin;
 
     public:
-        User();
+        User() : isAdmin(false) {}
         User(string name, string email, string password, bool isAdmin=false){
             this->name = name;
             this->email = email;
@@ -34,13 +34,28 @@ class User
         bool getIsAdmin() { return this->isAdmin; }
 
         string save() {
-            return id + "\t" + name + "\t" + email + "\t" + password + "\t" + (isAdmin ? "1" : "0") + "\n";
+            const char delimiter = Globals::delimiter;
+            string line;
+            line = id;
+            line += delimiter;
+            line += name;
+            line += delimiter;
+            line += email;
+            line += delimiter;
+            line += password;
+            line += delimiter;
+            line += isAdmin ? '1' : '0';
+            return line;
         }
 
         static User load(const string &line) {
             vector<string> f = Globals::split(line);
-            User u(f.at(1), f.at(2), f.at(3), f.at(4) == "1");
+            User u;
             u.id = f.at(0);
+            u.name = f.at(1);
+            u.email = f.at(2);
+            u.password = f.at(3);
+            u.isAdmin = (f.at(4) == "1");
             return u;
         }
 

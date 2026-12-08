@@ -18,6 +18,7 @@ private:
     bool isAvailable = true;
 
 public:
+    Mobile() {}
     Mobile(string mobileName, string model, double mobilePrice, int warrantyPeriod, int storage, int stock)
     {
         this->mobileName = mobileName;
@@ -51,14 +52,36 @@ public:
     }
 
     string save() {
-        return mobileId + "\t" + mobileName + "\t" + model + "\t" + to_string(mobilePrice) + "\t" + to_string(warrantyPeriod)
-            + "\t" + to_string(storage) + "\t" + to_string(stock) + "\t" + (isAvailable ? "1" : "0") + "\n";
+        const char delimiter = Globals::delimiter;
+        string line;
+        line = mobileId;
+        line += delimiter;
+        line += mobileName;
+        line += delimiter;
+        line += model;
+        line += delimiter;
+        line += to_string(mobilePrice);
+        line += delimiter;
+        line += to_string(warrantyPeriod);
+        line += delimiter;
+        line += to_string(storage);
+        line += delimiter;
+        line += to_string(stock);
+        line += delimiter;
+        line += isAvailable ? '1' : '0';
+        return line;
     }
 
     static Mobile load(const string &line) {
         vector<string> f = Globals::split(line);
-        Mobile m(f.at(1), f.at(2), stod(f.at(3)), stoi(f.at(4)), stoi(f.at(5)), stoi(f.at(6)));
+        Mobile m;
         m.mobileId = f.at(0);
+        m.mobileName = f.at(1);
+        m.model = f.at(2);
+        m.mobilePrice = stod(f.at(3));
+        m.warrantyPeriod = stoi(f.at(4));
+        m.storage = stoi(f.at(5));
+        m.stock = stoi(f.at(6));
         m.isAvailable = (f.at(7) == "1");
         return m;
     }

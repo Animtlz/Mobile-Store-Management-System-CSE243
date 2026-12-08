@@ -2,6 +2,7 @@
 #include <iostream>
 #include <string>
 #include <fstream>
+#include <algorithm>
 #include "LinkedList.cpp"
 #include "User.cpp"
 #include "Mobile.cpp"
@@ -40,15 +41,15 @@ class Database
     {
         ofstream saveUsers("users.txt");
         for (auto n = users.Head; n; n = n->next)
-            saveUsers << n->data.save();
+            saveUsers << n->data.save()<<endl;
 
         ofstream saveMobiles("mobiles.txt");
         for (auto n = mobiles.Head; n; n = n->next)
-            saveMobiles << n->data.save();
+            saveMobiles << n->data.save()<<endl;
 
         ofstream saveOrders("orders.txt");
         for (auto n = orders.Head; n; n = n->next)
-            saveOrders << n->data.save();
+            saveOrders << n->data.save()<<endl;
     }
 
     void loadData()
@@ -57,7 +58,6 @@ class Database
         mobiles.clear();
         orders.clear();
         string line;
-        int maxUser = 0, maxMobile = 0, maxOrder = 0;
 
         ifstream loadUsers("users.txt");
         while (getline(loadUsers, line))
@@ -66,7 +66,6 @@ class Database
             try
             {
                 users.insertEnd(User::load(line));
-                maxUser = max(maxUser, stoi(users.tail->data.getId().substr(3)));
             }
             catch (...) { cout << "Warning: skipped a corrupted line in users.txt\n"; }
         }
@@ -78,7 +77,6 @@ class Database
             try
             {
                 mobiles.insertEnd(Mobile::load(line));
-                maxMobile = max(maxMobile, stoi(mobiles.tail->data.getMobileId().substr(3)));
             }
             catch (...) { cout << "Warning: skipped a corrupted line in mobiles.txt\n"; }
         }
@@ -90,13 +88,19 @@ class Database
             try
             {
                 orders.insertEnd(Order::load(line));
-                maxOrder = max(maxOrder, stoi(orders.tail->data.getOrderId().substr(3)));
             }
             catch (...) { cout << "Warning: skipped a corrupted line in orders.txt\n"; }
         }
 
         // Loading builds objects through the constructors, which bump the ID
         // counters; reset them so new IDs continue after the highest saved one.
+        int maxUser = 0, maxMobile = 0, maxOrder = 0;
+        for (auto n = users.Head; n; n = n->next)
+            maxUser = max(maxUser, stoi(n->data.getId().substr(3)));
+        for (auto n = mobiles.Head; n; n = n->next)
+            maxMobile = max(maxMobile, stoi(n->data.getMobileId().substr(3)));
+        for (auto n = orders.Head; n; n = n->next)
+            maxOrder = max(maxOrder, stoi(n->data.getOrderId().substr(3)));
         Globals::latestUserID   = "C11" + to_string(maxUser);
         Globals::latestMobileID = "P11" + to_string(maxMobile);
         Globals::latestOrderID  = "O11" + to_string(maxOrder);

@@ -10,11 +10,12 @@ class Order
     string orderId;
     string customerId;
     string mobileId;
-    int quantity;
-    double Price;
+    int quantity = 0;
+    double Price = 0.0;
     bool isCancelled = false;
 
 public:
+    Order() {}
     Order(string customerId, string mobileId, double unitPrice, int quantity)
     {
         this->customerId = customerId;
@@ -26,14 +27,24 @@ public:
     }
 
     string save() {
-        return orderId + "\t" + customerId + "\t" + mobileId + "\t" + to_string(quantity) + "\t" + to_string(Price)
-            + "\t" + (isCancelled ? "1" : "0") + "\n";
+        const char delimiter = Globals::delimiter;
+        string line;
+        line += orderId; line += delimiter;
+        line += customerId; line += delimiter;
+        line += mobileId; line += delimiter;
+        line += to_string(quantity); line += delimiter;
+        line += to_string(Price); line += delimiter;
+        line += isCancelled ? '1' : '0';
+        return line;
     }
 
     static Order load(const string &line) {
         vector<string> f = Globals::split(line);
-        Order o(f.at(1), f.at(2), 0.0, stoi(f.at(3)));
+        Order o;
         o.orderId = f.at(0);
+        o.customerId = f.at(1);
+        o.mobileId = f.at(2);
+        o.quantity = stoi(f.at(3));
         o.Price = stod(f.at(4));
         o.isCancelled = (f.at(5) == "1");
         return o;
